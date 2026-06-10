@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERRAS - Emergency Response System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root { --primary: #e74c3c; --dark: #1a1f2e; --body-bg: #0f1419; --border: #2c3e50; --text: #ecf0f1; --text-muted: #95a5a6; }
+    body { background: var(--body-bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
+    .sidebar { background: var(--dark); min-height: 100vh; padding: 20px; position: fixed; width: 220px; }
+    .sidebar h3 { color: var(--primary); margin-bottom: 30px; }
+    .sidebar a { display: flex; align-items: center; gap: 10px; padding: 12px 15px; color: var(--text-muted); text-decoration: none; border-radius: 8px; margin-bottom: 5px; }
+    .sidebar a:hover, .sidebar a.active { background: var(--primary); color: white; }
+    .main-content { margin-left: 220px; padding: 30px; }
+    .stat-card { background: var(--dark); padding: 25px; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px; }
+    .stat-value { font-size: 32px; font-weight: bold; margin: 0; }
+    .stat-icon { font-size: 28px; }
+    .card { background: var(--dark); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; }
+    .card-header { padding: 15px 20px; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .card-body { padding: 20px; }
+    .table { color: var(--text); margin: 0; }
+    .table th { background: #252b3b; border: none; color: var(--text-muted); font-weight: 500; font-size: 12px; text-transform: uppercase; }
+    .table td { border-bottom: 1px solid var(--border); padding: 12px 15px; }
+    .table tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .badge { padding: 5px 10px; font-size: 11px; font-weight: 500; border-radius: 4px; }
+    .status-NEW { background: #3498db; }
+    .status-ASSIGNED { background: #9b59b6; }
+    .status-IN_PROGRESS { background: #f39c12; color: #000; }
+    .status-RESOLVED { background: #27ae60; }
+    .status-CLOSED { background: #7f8c8d; }
+    .status-PLANNED { background: #95a5a6; }
+    .status-ACTIVE { background: #e74c3c; }
+    .status-MONITORING { background: #3498db; }
+    .impact-CRITICAL { background: #e74c3c; }
+    .impact-HIGH { background: #f39c12; color: #000; }
+    .impact-MEDIUM { background: #3498db; }
+    .impact-LOW { background: #27ae60; }
+    .table-responsive { overflow-x: auto; }
+    h2 { margin-bottom: 25px; }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar with scroll -->
+<div class="sidebar">
+  
+  <!-- Header (stays fixed at top) -->
+  <!-- Sidebar Brand - Professional -->
+<div style="padding: 25px; border-bottom: 1px solid #2c3e50; margin-bottom: 10px;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <!-- Logo Icon -->
+    <div style="width:50px;height:50px;background:linear-gradient(135deg, #e74c3c, #c0392b);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+      <i class="fas fa-shield-alt" style="color:white;font-size:24px;"></i>
+    </div>
+    <!-- Logo Text -->
+    <div>
+      <h3 style="color:#e74c3c;font-size:28px;font-weight:800;margin:0;letter-spacing:2px;">ERRAS</h3>
+      <p style="color:#78909c;font-size:11px;margin:2px 0 0 0;letter-spacing:1px;text-transform:uppercase;">Emergency System</p>
+    </div>
+  </div>
+</div>
+  
+  <!-- Navigation (scrollable) -->
+  <nav style="padding:10px 15px; overflow-y:auto; max-height:calc(100vh - 150px);">
+    <a href="#" class="active" onclick="showPage('dashboard')" style="display:flex;align-items:center;gap:12px;padding:14px 15px;color:#b0bec5;text-decoration:none;border-radius:8px;margin-bottom:5px;">
+      <i class="fas fa-tachometer-alt" style="width:20px;"></i> Dashboard
+    </a>
+    <a href="#" onclick="showPage('requests')" style="display:flex;align-items:center;gap:12px;padding:14px 15px;color:#b0bec5;text-decoration:none;border-radius:8px;margin-bottom:5px;">
+      <i class="fas fa-file-alt" style="width:20px;"></i> Requests
+    </a>
+    <a href="#" onclick="showPage('events')" style="display:flex;align-items:center;gap:12px;padding:14px 15px;color:#b0bec5;text-decoration:none;border-radius:8px;margin-bottom:5px;">
+      <i class="fas fa-exclamation-triangle" style="width:20px;"></i> Events
+    </a>
+    <a href="#" onclick="showPage('volunteers')" style="display:flex;align-items:center;gap:12px;padding:14px 15px;color:#b0bec5;text-decoration:none;border-radius:8px;margin-bottom:5px;">
+      <i class="fas fa-users" style="width:20px;"></i> Volunteers
+    </a>
+    <a href="#" onclick="showPage('missions')" style="display:flex;align-items:center;gap:12px;padding:14px 15px;color:#b0bec5;text-decoration:none;border-radius:8px;margin-bottom:5px;">
+      <i class="fas fa-tasks" style="width:20px;"></i> Missions
+    </a>
+    <a href="#" onclick="showPage('supply')" style="display:flex;align-items:center;gap:12px;padding:14px 15px;color:#b0bec5;text-decoration:none;border-radius:8px;margin-bottom:5px;">
+      <i class="fas fa-boxes" style="width:20px;"></i> Supply
+    </a>
+    <a href="#" onclick="showPage('alerts')" style="display:flex;align-items:center;gap:12px;padding:14px 15px;color:#b0bec5;text-decoration:none;border-radius:8px;margin-bottom:5px;">
+      <i class="fas fa-bell" style="width:20px;"></i> Alerts
+    </a>
+  </nav>
+  
+</div>
+
+      <!-- Main Content -->
+      <div class="col-md-10 main-content">
+        <h2 id="pageTitle">Dashboard</h2>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage">
+          <div class="row">
+            <div class="col-md-3"><div class="stat-card"><div class="stat-icon text-primary"><i class="fas fa-file-alt fa-2x"></i></div><div><p class="stat-value" id="totalRequests">0</p><small>Total Requests</small></div></div></div>
+            <div class="col-md-3"><div class="stat-card"><div class="stat-icon text-warning"><i class="fas fa-clock fa-2x"></i></div><div><p class="stat-value" id="newRequests">0</p><small>New Requests</small></div></div></div>
+            <div class="col-md-3"><div class="stat-card"><div class="stat-icon text-success"><i class="fas fa-check fa-2x"></i></div><div><p class="stat-value" id="resolvedRequests">0</p><small>Resolved</small></div></div></div>
+            <div class="col-md-3"><div class="stat-card"><div class="stat-icon text-danger"><i class="fas fa-exclamation-triangle fa-2x"></i></div><div><p class="stat-value" id="criticalEvents">0</p><small>Critical Events</small></div></div></div>
+          </div>
+          <div class="row">
+            <div class="col-md-6"><div class="card"><div class="card-header" style="color: #ecf0f1;">Requests by Category</div><div class="card-body" id="categoryData"><div class="text-muted">Loading...</div></div></div></div>
+            <div class="col-md-6"><div class="card"><div class="card-header"style="color: #ecf0f1;">Requests by Status</div><div class="card-body" id="statusData"><div class="text-muted">Loading...</div></div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"style="color: #ecf0f1;">Recent Requests</div>
+            <div class="card-body table-responsive">
+              <table class="table table-hover" id="recentTable"><thead><tr><th>ID</th><th>Category</th><th>Status</th><th>Requester</th><th>Contact</th><th>Priority</th><th>Location</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Requests Page -->
+        <div id="requestsPage" style="display:none">
+          <div class="card"><div class="card-body table-responsive"><table class="table table-hover" id="requestsTable"><thead><tr><th>ID</th><th>Event</th><th>Category</th><th>Status</th><th>Requester</th><th>Contact</th><th>Priority</th><th>Location</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+
+        <!-- Events Page -->
+        <div id="eventsPage" style="display:none">
+          <div class="card"><div class="card-body table-responsive"><table class="table table-hover" id="eventsTable"><thead><tr><th>ID</th><th>Category</th><th>City</th><th>Province</th><th>Impact</th><th>Population</th><th>Damage</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+
+        <!-- Volunteers Page -->
+        <div id="volunteersPage" style="display:none">
+          <div class="card"><div class="card-body table-responsive"><table class="table table-hover" id="volunteersTable"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>City</th><th>Province</th><th>Status</th><th>Cert</th><th>Rating</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+
+        <!-- Missions Page -->
+        <div id="missionsPage" style="display:none">
+          <div class="card"><div class="card-body table-responsive"><table class="table table-hover" id="missionsTable"><thead><tr><th>ID</th><th>Event</th><th>Type</th><th>Priority</th><th>Status</th><th>Team</th><th>Budget</th><th>Created</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+
+        <!-- Supply Page -->
+        <div id="supplyPage" style="display:none">
+          <div class="card"><div class="card-body table-responsive"><table class="table table-hover" id="supplyTable"><thead><tr><th>ID</th><th>Item</th><th>Warehouse</th><th>Available</th><th>Reserved</th><th>Alert</th><th>Cost</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+
+        <!-- Alerts Page -->
+        <div id="alertsPage" style="display:none">
+          <div class="card"><div class="card-body table-responsive"><table class="table table-hover" id="alertsTable"><thead><tr><th>ID</th><th>Type</th><th>Severity</th><th>Title</th><th>Status</th><th>Scheduled</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load data on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboard();
+    });
+
+    // Navigate pages
+    function showPage(page) {
+      document.querySelectorAll('[id$="Page"]').forEach(p => p.style.display = 'none');
+      document.getElementById(page + 'Page').style.display = 'block';
+      document.getElementById('pageTitle').textContent = page.charAt(0).toUpperCase() + page.slice(1);
+      
+      // Load page data
+      if (page === 'dashboard') loadDashboard();
+      if (page === 'requests') loadRequests();
+      if (page === 'events') loadEvents();
+      if (page === 'volunteers') loadVolunteers();
+      if (page === 'missions') loadMissions();
+      if (page === 'supply') loadSupply();
+      if (page === 'alerts') loadAlerts();
+    }
+
+    // Dashboard
+    async function loadDashboard() {
+      try {
+        const res = await fetch('/api/dashboard/stats');
+        const stats = await res.json();
+        document.getElementById('totalRequests').textContent = stats.total_requests || 0;
+        document.getElementById('newRequests').textContent = stats.new_requests || 0;
+        document.getElementById('resolvedRequests').textContent = stats.resolved || 0;
+        document.getElementById('criticalEvents').textContent = stats.critical_events || 0;
+        loadCategoryChart();
+        loadStatusChart();
+        loadRecentRequests();
+      } catch (err) { console.error('Error:', err); }
+    }
+
+    async function loadCategoryChart() {
+      try {
+        const res = await fetch('/api/charts/requests-by-category');
+        const data = await res.json();
+        let html = '<table class="table table-sm"><thead><tr><th>Category</th><th>Count</th></tr></thead><tbody>';
+        data.forEach(d => { html += `<tr><td>${d.RequestCategory}</td><td>${d.count}</td></tr>`; });
+        html += '</tbody></table>';
+        document.getElementById('categoryData').innerHTML = html;
+      } catch (err) { document.getElementById('categoryData').innerHTML = 'Error'; }
+    }
+
+    async function loadStatusChart() {
+      try {
+        const res = await fetch('/api/charts/requests-by-status');
+        const data = await res.json();
+        let html = '<table class="table table-sm"><thead><tr><th>Status</th><th>Count</th></tr></thead><tbody>';
+        data.forEach(d => { html += `<tr><td><span class="badge status-${d.Status}">${d.Status}</span></td><td>${d.count}</td></tr>`; });
+        html += '</tbody></table>';
+        document.getElementById('statusData').innerHTML = html;
+      } catch (err) { document.getElementById('statusData').innerHTML = 'Error'; }
+    }
+
+    async function loadRecentRequests() {
+      try {
+        const res = await fetch('/api/requests');
+        const data = await res.json();
+        let html = '';
+        data.slice(0, 10).forEach(req => {
+          html += `<tr><td>#${req.RequestID}</td><td>${req.RequestCategory}</td><td><span class="badge status-${req.Status}">${req.Status}</span></td><td>${req.RequesterName || '-'}</td><td>${req.ContactNumber || '-'}</td><td>${req.PriorityScore || 0}</td><td>${req.ReqLat}, ${req.ReqLng}</td></tr>`;
+        });
+        document.querySelector('#recentTable tbody').innerHTML = html;
+      } catch (err) { console.error('Error:', err); }
+    }
+
+    // Requests
+    async function loadRequests() {
+      try {
+        const res = await fetch('/api/requests');
+        const data = await res.json();
+        let html = '';
+        data.forEach(req => {
+          html += `<tr><td>#${req.RequestID}</td><td>${req.EmergencyEventID}</td><td>${req.RequestCategory}</td><td><span class="badge status-${req.Status}">${req.Status}</span></td><td>${req.RequesterName || '-'}</td><td>${req.ContactNumber || '-'}</td><td>${req.PriorityScore || 0}</td><td>${req.ReqLat}, ${req.ReqLng}</td><td>${new Date(req.RequestTimestamp).toLocaleDateString()}</td></tr>`;
+        });
+        document.querySelector('#requestsTable tbody').innerHTML = html || '<tr><td colspan="9" class="text-center">No data</td></tr>';
+      } catch (err) { console.error('Error:', err); }
+    }
+
+    // Events
+    async function loadEvents() {
+      try {
+        const res = await fetch('/api/events');
+        const data = await res.json();
+        let html = '';
+        data.forEach(event => {
+          html += `<tr><td>#${event.EventID}</td><td>${event.EventCategory}</td><td>${event.EvCity}</td><td>${event.EvState}</td><td><span class="badge impact-${event.ImpactLevel}">${event.ImpactLevel}</span></td><td>${event.AffectedPopulation || 0}</td><td>${event.EstimatedDamage || 0}</td><td><span class="badge status-${event.Status}">${event.Status}</span></td></tr>`;
+        });
+        document.querySelector('#eventsTable tbody').innerHTML = html || '<tr><td colspan="8" class="text-center">No data</td></tr>';
+      } catch (err) { console.error('Error:', err); }
+    }
+
+    // Volunteers
+    async function loadVolunteers() {
+      try {
+        const res = await fetch('/api/volunteers');
+        const data = await res.json();
+        let html = '';
+        data.forEach(vol => {
+          html += `<tr><td>#${vol.VolunteerID}</td><td>${vol.FirstName} ${vol.LastName}</td><td>${vol.PrimaryPhone}</td><td>${vol.CurrentCity || '-'}</td><td>${vol.Province}</td><td><span class="badge bg-${vol.AvailabilityStatus === 'AVAILABLE' ? 'success' : 'warning'}">${vol.AvailabilityStatus}</span></td><td>${vol.CertificationLevel}</td><td>${vol.ResponseRating || 0}</td></tr>`;
+        });
+        document.querySelector('#volunteersTable tbody').innerHTML = html || '<tr><td colspan="8" class="text-center">No data</td></tr>';
+      } catch (err) { console.error('Error:', err); }
+    }
+    // Missions
+    async function loadMissions() {
+      try {
+        const res = await fetch('/api/missions');
+        const data = await res.json();
+        let html = '';
+        data.forEach(m => {
+          html += `<tr>
+            <td>#${m.MissionID}</td>
+            <td>${m.EmergencyEventID}</td>
+            <td>${m.MissionTypeName || '-'}</td>
+            <td><span class="badge impact-${m.PriorityLevel}">${m.PriorityLevel}</span></td>
+            <td><span class="badge status-${m.Status}">${m.Status}</span></td>
+            <td>${m.AssignedTeamSize}</td>
+            <td>${m.AllocatedBudgetPKR || 0}</td>
+            <td>${m.CreatedAt ? new Date(m.CreatedAt).toLocaleDateString() : '-'}</td>
+          </tr>`;
+        });
+        document.querySelector('#missionsTable tbody').innerHTML = html || '<tr><td colspan="8" class="text-center">No missions found</td></tr>';
+      } catch (err) { 
+        console.error('Missions error:', err); 
+        document.querySelector('#missionsTable tbody').innerHTML = '<tr><td colspan="8" class="text-center">Error loading data</td></tr>';
+      }
+    }
+
+    // Supply
+    async function loadSupply() {
+      try {
+        const res = await fetch('/api/supply');
+        const data = await res.json();
+        let html = '';
+        data.forEach(item => {
+          html += `<tr>
+            <td>#${item.InventoryID}</td>
+            <td>${item.ItemName}</td>
+            <td>${item.WarehouseCode}</td>
+            <td class="${item.QuantityAvailable < 50 ? 'text-danger' : ''}">${item.QuantityAvailable}</td>
+            <td>${item.ReservedQuantity || 0}</td>
+            <td><span class="badge bg-${item.MinStockAlert ? 'danger' : 'success'}">${item.MinStockAlert ? 'LOW' : 'OK'}</span></td>
+            <td>${item.UnitCostPKR || 0}</td>
+          </tr>`;
+        });
+        document.querySelector('#supplyTable tbody').innerHTML = html || '<tr><td colspan="7" class="text-center">No data</td></tr>';
+      } catch (err) { console.error('Error:', err); }
+    }
+
+    // Alerts
+    async function loadAlerts() {
+      try {
+        const res = await fetch('/api/alerts');
+        const data = await res.json();
+        let html = '';
+        data.forEach(alert => {
+          html += `<tr>
+            <td>#${alert.AlertID}</td>
+            <td><span class="badge bg-${alert.AlertType === 'CRITICAL' ? 'danger' : alert.AlertType === 'URGENT' ? 'warning' : 'info'}">${alert.AlertType}</span></td>
+            <td>${alert.Severity}</td>
+            <td>${alert.Title}</td>
+            <td><span class="badge status-${alert.Status}">${alert.Status}</span></td>
+            <td>${alert.ScheduledAt ? new Date(alert.ScheduledAt).toLocaleDateString() : '-'}</td>
+          </tr>`;
+        });
+        document.querySelector('#alertsTable tbody').innerHTML = html || '<tr><td colspan="6" class="text-center">No alerts</td></tr>';
+      } catch (err) { console.error('Error:', err); }
+    }
+  </script>
+</body>
+</html>
+    
